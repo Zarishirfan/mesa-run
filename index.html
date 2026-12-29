@@ -2,13 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Mesa Run racing game</title>
 <meta name="claude:search" content="A 3D arcade racing car game on a desert highway at sunset, rendered with HDR lighting, normal maps, contact shadows and motion blur. In the garage the player picks a body kit, suspension, paint and neon underglow, then races seven rivals over three laps, collecting nitro and chasing a best lap. Works with keyboard or touch.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1524"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Saira+Semi+Condensed:wght@500;700&display=swap">
 <style>
-:root{--ink:#fff6e6;--dark:#2b1524;--hot:#ff4b2e;--aqua:#19d3c5}
+:root{--ink:#fff6e6;--dark:#2b1524;--hot:#ff4b2e;--aqua:#19d3c5;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#2b1524;color:var(--ink);color-scheme:dark;font:500 16px/1.45 "Saira Semi Condensed",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#2b1524;color:var(--ink);color-scheme:dark;font:500 16px/1.45 "Saira Semi Condensed",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 button{font:700 17px/1 "Saira Semi Condensed",Arial,sans-serif;min-height:44px;color:var(--ink);background:var(--dark);border:0;border-radius:8px;padding:0 18px;cursor:pointer}
@@ -21,23 +22,30 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
 #hud b{font:400 34px/1 "Racing Sans One",Impact,sans-serif;display:block}
 .box{position:absolute;background:#2b1524d9;border-radius:10px;padding:9px 14px;line-height:1.2}
-#posBox{left:14px;top:14px}#lapBox{right:14px;top:14px;text-align:right}
+#posBox{left:calc(14px + var(--l));top:calc(14px + var(--t))}#lapBox{right:calc(14px + var(--r));top:calc(14px + var(--t));text-align:right}
 #lapBox b{font-size:26px}
-#strip{position:absolute;left:50%;top:24px;width:min(34vw,420px);height:8px;margin-left:calc(min(34vw,420px)/-2);background:#2b1524d9;border-radius:4px}
+#strip{position:absolute;left:50%;top:calc(24px + var(--t));width:min(34vw,420px);height:8px;margin-left:calc(min(34vw,420px)/-2);background:#2b1524d9;border-radius:4px}
 #strip i{position:absolute;top:-2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--dark)}
 #strip i:last-child{width:20px;height:20px;top:-6px;margin-left:-10px;border-color:#fff}
-#spdBox{right:14px;bottom:14px;width:158px}
+#spdBox{right:calc(14px + var(--r));bottom:calc(14px + var(--b));width:158px}
 #spdBox b{font-size:44px}
 #nb{height:12px;background:#0006;border-radius:6px;overflow:hidden;margin-top:4px}
 #nb i{display:block;height:100%;width:100%;background:var(--aqua);transform-origin:0 0}
 #msg{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 clamp(44px,11vw,110px)/1 "Racing Sans One",Impact,sans-serif;color:#fff;-webkit-text-stroke:10px var(--dark);paint-order:stroke fill}
-#tools{position:fixed;left:14px;top:92px;display:flex;gap:8px}
+#tools{position:fixed;left:calc(14px + var(--l));top:calc(92px + var(--t));display:flex;gap:8px}
 #tools button{padding:0 13px;font-size:15px}
-#touch button{position:fixed;bottom:18px;width:72px;height:72px;padding:0;border-radius:50%;background:#2b1524cc;touch-action:none}
-#touch svg{width:34px;fill:#fff;pointer-events:none}
-#tl{left:14px}#tr{left:98px}#tb{right:98px}#tn{right:14px;background:#0a8f86!important}
-@media(max-width:600px){#strip{width:26vw;margin-left:-13vw}}
-.touch #spdBox{bottom:104px;width:126px}.touch #spdBox b{font-size:34px}
+#touch{position:fixed;inset:0;touch-action:none}
+#touch button{--z:78px;position:absolute;bottom:calc(20px + var(--b));width:var(--z);height:var(--z);padding:0;border-radius:50%;background:#2b1524bb;border:2px solid #fff6e655;touch-action:none;pointer-events:none}
+#touch button.on{background:#fff6e6;color:var(--dark)}#touch .on svg{fill:var(--dark)}
+#touch svg{width:38px;fill:#fff}
+#tl{left:calc(14px + var(--l))}#tr{left:calc(104px + var(--l))}#tb{right:calc(104px + var(--r))}#tn{right:calc(14px + var(--r))}#tn:not(.on){background:#0a7f77!important}
+@media(max-width:600px){#strip{width:26vw;margin-left:-13vw}#hud b{font-size:28px}#lapBox b{font-size:22px}}
+.touch #spdBox{bottom:calc(112px + var(--b));width:118px;padding:7px 12px}.touch #spdBox b{font-size:32px}
+@media(orientation:landscape) and (max-height:520px){
+ #touch button{--z:86px}#tr{left:calc(116px + var(--l))}#tb{right:calc(116px + var(--r))}
+ .touch #spdBox{bottom:auto;top:calc(88px + var(--t));width:118px;padding:5px 12px}.touch #spdBox b{font-size:28px}
+#msg{top:18%;font-size:64px}}
+@media(max-width:374px){#touch button{--z:68px}#tr{left:88px}#tb{right:88px}}
 </style>
 <div id="hud" hidden>
  <div class="box" id="posBox"><b id="pos">8th</b><span>of 8</span></div>
@@ -54,7 +62,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 
 <style>
-#menu{position:fixed;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:center;gap:12px;padding:16px;touch-action:none}
+#menu{position:fixed;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:center;gap:12px;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));touch-action:none}
+#tabs{display:none}#fs{margin-top:12px;font-size:15px}
 #menu>div:first-child{align-self:start;padding:clamp(4px,3vh,28px) 8px}
 h1{margin:0;font:400 clamp(44px,8vw,92px)/.95 "Racing Sans One",Impact,sans-serif;color:#fff;-webkit-text-stroke:10px var(--dark);paint-order:stroke fill}
 #sub{margin:10px 0 0;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 6px #000a}
@@ -68,20 +77,26 @@ h1{margin:0;font:400 clamp(44px,8vw,92px)/.95 "Racing Sans One",Impact,sans-seri
 #keys{margin:10px 0 0;font-size:14px;line-height:1.35}
 #res{list-style:none;margin:0 0 12px;padding:0}
 #res li{display:flex;gap:10px;padding:3px 10px;border-radius:5px}#res li span{margin-left:auto}#res .me{background:#0a7f77;font-weight:700}
-@media(max-width:639px){#menu{grid-template-columns:minmax(0,1fr);align-content:space-between;text-align:center;padding:12px}#panel{padding:10px 12px;text-align:left}
-#sub{font-size:15px}[data-s=menu] #keys{display:none}.row{margin-bottom:6px}}
+@media(max-width:639px),(max-height:520px){#tabs{display:grid;margin-bottom:8px}[data-s=menu] #keys{display:none}.row{margin-bottom:6px}
+ [data-tab="0"] .row:not(.t0),[data-tab="1"] .row:not(.t1),[data-tab="2"] .row:not(.t2){display:none}body:not([data-s=menu]) #tabs{display:none}}
+@media(max-width:639px) and (orientation:portrait){#menu{grid-template-columns:minmax(0,1fr);align-content:space-between;text-align:center;padding:calc(12px + var(--t)) 12px calc(12px + var(--b))}#panel{padding:12px;text-align:left}
+ #sub{font-size:15px}#garage,.row{align-content:start}}
+@media(max-height:520px){#menu{grid-template-columns:minmax(0,1fr) min(340px,52vw);padding-block:8px}h1{font-size:44px}#sub{font-size:14px;margin-top:6px}
+ #panel{padding:10px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - var(--b));overflow-y:auto}#go{min-height:48px}#keys{display:none}#res{columns:2;font-size:14px;column-gap:6px;margin-bottom:8px}#res li{padding:3px 6px;break-inside:avoid}}
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#2b1524;font-size:20px;z-index:9}
 </style>
-<div id="menu"><div><h1 id="ttl">Mesa Run</h1><p id="sub">Build your car, then start last and finish first.</p></div>
+<div id="menu"><div><h1 id="ttl">Mesa Run</h1><p id="sub">Build your car, then start last and finish first.</p><button id="fs" hidden>Full screen</button></div>
  <div id="panel"><ol id="res" hidden></ol>
+ <div class="opt" id="tabs" role="group" aria-label="Garage section"><button data-v="0" aria-pressed="true">Car</button><button data-v="1" aria-pressed="false">Colours</button><button data-v="2" aria-pressed="false">Settings</button></div>
  <div id="garage">
-  <div class="row"><span>Body kit</span><div class="opt" id="kit"><button data-v="0">Street</button><button data-v="1">Wide</button><button data-v="2">Track</button></div></div>
-  <div class="row"><span>Suspension</span><div class="opt" id="susp"><button data-v="0">Soft</button><button data-v="1">Sport</button><button data-v="2">Low</button></div></div>
-  <div class="row"><span>Paint</span><div class="opt" id="paint"></div></div>
-  <div class="row"><span>Neon</span><div class="opt" id="neon"></div></div>
-  <div class="row"><span>Motion blur</span><div class="opt" id="blur"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row t0"><span>Body kit</span><div class="opt" id="kit"><button data-v="0">Street</button><button data-v="1">Wide</button><button data-v="2">Track</button></div></div>
+  <div class="row t0"><span>Suspension</span><div class="opt" id="susp"><button data-v="0">Soft</button><button data-v="1">Sport</button><button data-v="2">Low</button></div></div>
+  <div class="row t1"><span>Paint</span><div class="opt" id="paint"></div></div>
+  <div class="row t1"><span>Neon</span><div class="opt" id="neon"></div></div>
+  <div class="row t2"><span>Motion blur</span><div class="opt" id="blur"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row t2"><span>Graphics</span><div class="opt" id="gfx"><button data-v="1">High</button><button data-v="0">Light</button></div></div>
  </div>
- <div class="row" id="diff"><span>Rivals</span><div class="opt" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="false">Easy</button><button data-d="1" aria-pressed="true">Normal</button><button data-d="2" aria-pressed="false">Hard</button></div></div>
+ <div class="row t2" id="diff"><span>Rivals</span><div class="opt" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="false">Easy</button><button data-d="1" aria-pressed="true">Normal</button><button data-d="2" aria-pressed="false">Hard</button></div></div>
  <button id="go">Start race</button><button id="back" hidden>Back to garage</button>
  <p id="keys">Arrows or WASD to drive, Space for nitro, P to pause, H for HDR. Drag the car to turn it.</p></div>
 </div>
@@ -125,7 +140,7 @@ const at=z=>segs[Math.floor((((z%LEN)+LEN)%LEN)/SEG)];
 const COL=[['Vega','#e8402a','#98201f','#ff8a66'],['Bruno','#f2b51d','#a96a10','#ffe07a'],['Kestrel','#f4ede2','#a79a99','#ffffff'],['Dune','#3b4fb8','#222c70','#7f92ee'],['Rook','#3a3340','#1d1822','#776b80'],['Coral','#ff7d9a','#b23c5c','#ffc0cd'],['Pike','#6d9b3a','#3d5c20','#a9d070']];
 
 /* ---------- state ---------- */
-const car={kit:1,susp:1,paint:0,neon:'pink',blur:!still};
+const car={kit:1,susp:1,paint:0,neon:'pink',blur:!still,gfx:coarse?0:1};
 try{const o=JSON.parse(localStorage.getItem('mesa-car'));if(o)for(const k in car)if(typeof o[k]===typeof car[k])car[k]=o[k];}catch(e){}
 let S='menu',diff=1,best=null,me,riv,cans={},nitro,time,lapT,count,lastLap,shake=0,st=0,order=[],cool=0,msgT=0,burn=false;
 try{best=+localStorage.getItem('mesa-best')||null}catch(e){}
@@ -145,10 +160,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(kd[e.code])K[kd[e.code]]=0;});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;});
-for(const[i,k]of[['tl','l'],['tr','r'],['tb','b'],['tn','n']]){
-  const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1;});
-  for(const v of['pointerup','pointercancel','pointerleave'])b.addEventListener(v,()=>K[k]=0);
-}
+const PADS=[['tl','l'],['tr','r'],['tb','b'],['tn','n']],fingers=new Map();
+function touchKeys(){for(const[i,k]of PADS){let on=0;for(const v of fingers.values())if(v===i)on=1;K[k]=on;$(i).classList.toggle('on',!!on);}}
+function aim(e){let best=null,bd=1e9;for(const[i]of PADS){const b=$(i).getBoundingClientRect(),d=Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)/b.width;if(d<1.05&&d<bd){bd=d;best=i;}}fingers.set(e.pointerId,best);touchKeys();}
+$('touch').addEventListener('pointerdown',e=>{e.preventDefault();aim(e);});
+$('touch').addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))aim(e);});
+for(const v of['pointerup','pointercancel'])addEventListener(v,e=>{if(fingers.delete(e.pointerId))touchKeys();});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(S==='race')show('pause');$('sub').textContent='The graphics stopped. Reload the page to carry on.';});
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- sound ---------- */
@@ -174,7 +192,7 @@ const say=(t,s=1.2)=>{$('msg').textContent=t;msgT=s;};
 const clock=t=>{t=Math.floor(t*10+1e-6);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10;};
 const nth=n=>n+(['th','st','nd','rd'][n]||'th');
 const place=()=>1+riv.filter(r=>r.f?!me.f||r.f<me.f:!me.f&&r.d>me.d).length;
-function bump(k){if(shake<.2)beep(90,.2,.2);shake=k;burst();MC.s.vy+=k*1.4;MC.s.vr+=(Math.random()-.5)*k*2;}
+function bump(k){if(shake<.2)beep(90,.2,.2);shake=k;if(coarse)try{navigator.vibrate?.(k>.8?60:30)}catch(e){}burst();MC.s.vy+=k*1.4;MC.s.vr+=(Math.random()-.5)*k*2;}
 function drive(r,dt){
   const cv=Math.abs(at(r.d).curve);let top=r.top*(1-cv*.012);
   if(!r.f&&!me.f){const g=me.d-r.d;top*=1+Math.max(-.07,Math.min(.06,g/500000));}
@@ -465,7 +483,7 @@ function burst(){const c=MC.g.position;for(let i=0;i<40;i++)emit(c.x+(Math.rando
 const qs=new T3.Scene(),qc=new T3.OrthographicCamera(-1,1,1,-1,0,1),qm=new T3.Mesh(new T3.PlaneGeometry(2,2));qm.frustumCulled=false;qs.add(qm);
 const pass=(fs,un)=>new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:un,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+fs});
 const run=(m,to)=>{qm.material=m;R.setRenderTarget(to);R.render(qs,qc);};
-const U=v=>({value:v}),TAPS=coarse?7:12;
+const U=v=>({value:v}),TAPS=coarse?6:12;
 const blurP=pass(`uniform sampler2D t;uniform mat4 iP,pV;uniform float k;void main(){vec4 c=texture2D(t,u);
  if(c.a>.05&&k>0.){vec2 n=u*2.-1.;vec4 v=iP*vec4(n,1.,1.);v.xyz/=v.w;vec3 w=v.xyz*(c.a/-v.z);vec4 q=pV*vec4(w,1.);vec2 d=(n-q.xy/max(q.w,.01))*.5*k;float l=length(d);d*=min(1.,.075/max(l,1e-5));
  float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec4 s=vec4(c.rgb,1.);
@@ -487,14 +505,15 @@ const toneP=pass(`uniform sampler2D t,b,y;uniform float x,on,sv,asp;uniform vec2
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/255.;gl_FragColor=vec4(c,1.);}`,{t:U(null),b:U(null),y:U(null),x:U(1),on:U(1),sv:U(0),asp:U(1),s:U(new T3.Vector2())});
 let rtA,rtB,rtR,rtM=[],qual=1,hdr=true;const sp=v3(0,0,0);
 function size(){
-  W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,coarse?1.5:1.75)*qual,w=Math.max(2,Math.round(W*r)),h=Math.max(2,Math.round(H*r));
+  W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,car.gfx?1.75:1.25)*qual,w=Math.max(2,Math.round(W*r)),h=Math.max(2,Math.round(H*r));
   R.setPixelRatio(1);R.setSize(w,h,false);[rtA,rtB,rtR,...rtM].forEach(t=>t&&t.dispose());
   const o={type:T3.HalfFloatType,minFilter:T3.LinearFilter,magFilter:T3.LinearFilter,depthBuffer:false};
-  rtA=new T3.WebGLRenderTarget(w,h,{...o,depthBuffer:true,samples:4});rtB=new T3.WebGLRenderTarget(w,h,o);rtR=new T3.WebGLRenderTarget(Math.max(2,w/3|0),Math.max(2,h/3|0),o);rtM=[];
+  rtA=new T3.WebGLRenderTarget(w,h,{...o,depthBuffer:true,samples:car.gfx?4:2});rtB=new T3.WebGLRenderTarget(w,h,o);rtR=new T3.WebGLRenderTarget(Math.max(2,w/3|0),Math.max(2,h/3|0),o);rtM=[];
   for(let i=1;i<7;i++)rtM.push(new T3.WebGLRenderTarget(Math.max(2,w>>i),Math.max(2,h>>i),o));
+  const ss=car.gfx?2048:1024;if(sun.shadow.mapSize.x!==ss){sun.shadow.mapSize.set(ss,ss);sun.shadow.map?.dispose();sun.shadow.map=null;}
   pM.uniforms.s.value=h;cam.aspect=W/H;cut=true;
 }
-addEventListener('resize',size);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,80);});
 
 /* ---------- frame ---------- */
 let cut=true,camH=0,camX=0,fov=62,expo=1,turn=2.6,simT=0;const pVP=new T3.Matrix4(),VP=new T3.Matrix4(),cp={},look=v3(0,0,0),sX=v3(0,0,0),sY=v3(0,0,0);
@@ -514,12 +533,12 @@ function world(dt){
   for(let j=c0;j<c0+5;j++){const c=chunks[((j%CH)+CH)%CH],l=Math.floor(j/CH);c.visible=true;c.position.set(l*LX,0,l*LZ);}
   for(const i in canMesh){const m=canMesh[i];m.visible=!((cans[i]||0)>time);m.rotation.y=simT*2;}
   // camera
-  const wide1=W>=640;
-  if(menu){if(!drag)turn+=still?0:dt*.22;const a=ch+turn,D=W<640?11:Math.max(7.6,9.6-W/600);cam.position.set(hp.x+Math.sin(a)*D,hp.y+1.35,hp.z+Math.cos(a)*D);look.set(hp.x,hp.y+.6,hp.z);cam.fov=W<640?46:40;
-    wide1?cam.setViewOffset(W,H,190,-H*.06,W,H):cam.setViewOffset(W,H,0,H*.17,W,H);}
+  const wide1=W>=640||W>H,tall=W/H<.8;
+  if(menu){if(!drag)turn+=still?0:dt*.22;const a=ch+turn,D=!wide1?10.5:Math.max(7.6,9.6-W/600);cam.position.set(hp.x+Math.sin(a)*D,hp.y+1.35,hp.z+Math.cos(a)*D);look.set(hp.x,hp.y+.6,hp.z);cam.fov=wide1?40:46;
+    wide1?cam.setViewOffset(W,H,Math.min(190,W*.24),-H*.06,W,H):cam.setViewOffset(W,H,0,H*.11,W,H);}
   else{cam.clearViewOffset();if(cut){camH=ch;camX=cy0;}
     camH+=(ch-camH)*Math.min(1,dt*7);camX+=(cy0-camX)*Math.min(1,dt*12);
-    const r=me.v/V,D=5.9+r*.7+(burn?.5:0),tf=(W/H<.9?72:58)+r*11+(burn?9:0);fov+=(tf-fov)*Math.min(1,dt*4);cam.fov=fov;
+    const r=me.v/V,D=(tall?7.2:5.9)+r*.7+(burn?.5:0),tf=(W/H<.9?72:58)+r*11+(burn?9:0);fov+=(tf-fov)*Math.min(1,dt*4);cam.fov=fov;
     const q=still?0:shake*.16+r*r*.006,jx=(Math.random()-.5)*q,jy=(Math.random()-.5)*q;
     cam.position.set(hp.x-Math.sin(camH)*D+jx,camX-tmp.sl*D*.6+2.15+jy,hp.z-Math.cos(camH)*D);look.set(hp.x+Math.sin(camH)*9,camX+tmp.sl*7+.95+MC.s.y*.3,hp.z+Math.cos(camH)*9);}
   cam.updateProjectionMatrix();cam.lookAt(look);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
@@ -567,18 +586,23 @@ const NC={aqua:'#19e6d2',pink:'#ff3fa4',blue:'#3f7bff',lime:'#a6f02a',orange:'#f
 $('paint').innerHTML=PAINT.map((c,i)=>`<button class="sw" data-v="${i}" aria-label="${PN2[i]} paint" style="background:${c}"></button>`).join('');
 $('neon').innerHTML=Object.keys(NC).map(k=>`<button class="sw" data-v="${k}" aria-label="Neon ${k}" style="background:${NC[k]}">${k==='off'?'Off':''}</button>`).join('');
 function fit(){
-  for(const k of['kit','susp','paint','neon','blur'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===String(k==='blur'?+car.blur:car[k]));
+  for(const k of['kit','susp','paint','neon','blur','gfx'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===String(k==='blur'?+car.blur:car[k]));
   MC.set(PAINT[car.paint],car.neon,car.kit);try{localStorage.setItem('mesa-car',JSON.stringify(car))}catch(e){}
 }
-for(const k of['kit','susp','paint','neon','blur'])$(k).onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;car[k]=k==='neon'?v:k==='blur'?v==='1':+v;if(k==='susp')MC.s.vy-=1.1;fit();};
+for(const k of['kit','susp','paint','neon','blur','gfx'])$(k).onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;car[k]=k==='neon'?v:k==='blur'?v==='1':+v;if(k==='susp')MC.s.vy-=1.1;if(k==='gfx'){qual=1;size();}fit();};
 let drag=null;
 $('menu').addEventListener('pointerdown',e=>{if(S==='menu'&&!e.target.closest('#panel'))drag=e.clientX;});
 addEventListener('pointermove',e=>{if(drag!==null){turn-=(e.clientX-drag)*.01;drag=e.clientX;}});
 for(const v of['pointerup','pointercancel'])addEventListener(v,()=>drag=null);
+$('tabs').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;document.body.dataset.tab=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);};
+document.body.dataset.tab=0;
+// full screen, turned sideways where the phone allows it
+if(coarse&&document.fullscreenEnabled){$('fs').hidden=false;$('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape');}}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen');}
 $('back').onclick=()=>{reset();show('menu');};
 
 /* ---------- screens ---------- */
-function show(s){S=s;const r=s!=='menu'&&s!=='end';$('hud').hidden=$('tools').hidden=!r;$('garage').hidden=s!=='menu';$('back').hidden=s!=='end';document.body.dataset.s=s;if(s==='menu'){$('ttl').textContent='Mesa Run';$('sub').textContent='Build your car, then start last and finish first.';$('res').hidden=true;$('go').textContent='Start race';}$('menu').hidden=r&&s!=='pause';$('touch').hidden=!(coarse&&s==='race');document.body.classList.toggle('touch',coarse);$('bp').hidden=s==='pause';
+function show(s){S=s;if(s!=='race'&&fingers.size){fingers.clear();touchKeys();}const r=s!=='menu'&&s!=='end';$('hud').hidden=$('tools').hidden=!r;$('garage').hidden=s!=='menu';$('back').hidden=s!=='end';document.body.dataset.s=s;if(s==='menu'){$('ttl').textContent='Mesa Run';$('sub').textContent=coarse?'It accelerates by itself. You steer, brake and fire nitro.':'Build your car, then start last and finish first.';$('res').hidden=true;$('go').textContent='Start race';}$('menu').hidden=r&&s!=='pause';$('touch').hidden=!(coarse&&s==='race');document.body.classList.toggle('touch',coarse);$('bp').hidden=s==='pause';
   $('diff').hidden=s==='pause'||s==='end';if(s==='pause'){$('ttl').textContent='Paused';$('sub').textContent='';$('res').hidden=true;$('go').textContent='Resume';$('go').focus();}}
 function pause(){if(S==='race')show('pause');else{audio();show('race');}}
 function finish(){
@@ -599,7 +623,7 @@ function frame(t){
   if(S==='race'||S==='end'&&!still)for(let k=dt;k>0;k-=1/120)step(Math.min(k,1/120));
   hum();world(dt);render(dt);if(S!=='menu')hud();
   // keep it smooth: drop resolution a step if this device cannot hold about 40 frames a second
-  if(raw<.5){slow+=raw;if(++frames===60){if(slow/60>.026&&qual>.5){qual=Math.max(.5,qual*.8);size();}slow=frames=0;}}
+  if(raw<.5){slow+=raw;if(++frames===60){if(slow/60>.026&&qual>.55){qual*=.82;size();}slow=frames=0;}}
   requestAnimationFrame(frame);
 }
 function start(d){
